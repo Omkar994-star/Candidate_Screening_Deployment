@@ -50,9 +50,16 @@ def health():
 
 @app.get("/test-db")
 def test_db(db: Session = Depends(get_db)):
-    result = db.execute(text("SELECT NOW()"))
+    try:
+        result = db.execute(text("SELECT NOW()"))
 
-    return {
-        "status": "Database connected successfully",
-        "time": str(result.scalar())
-    }
+        return {
+            "status": "Database connected successfully!",
+            "database_time": str(result.scalar())
+        }
+
+    except Exception as e:
+        return {
+            "status": "Database connection failed",
+            "error": str(e)
+        }
