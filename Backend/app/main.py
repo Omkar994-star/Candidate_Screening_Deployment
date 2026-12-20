@@ -1,3 +1,8 @@
+from sqlalchemy import text
+from app.database import get_db
+from fastapi import Depends
+from sqlalchemy.orm import Session
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -41,4 +46,13 @@ def health_check():
 def health():
     return {
         "status": "healthy"
+    }
+
+@app.get("/test-db")
+def test_db(db: Session = Depends(get_db)):
+    result = db.execute(text("SELECT NOW()"))
+
+    return {
+        "status": "Database connected successfully",
+        "time": str(result.scalar())
     }
